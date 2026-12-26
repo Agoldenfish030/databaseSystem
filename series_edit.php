@@ -5,6 +5,7 @@ if (!is_file(__DIR__.'/.env')) {
     loadEnv(dirname($_SERVER['DOCUMENT_ROOT']).'/g3-watchlist/.env');
 }
 require_once __DIR__.'/load_db.php';
+require_once __DIR__.'/series_db_compat.php';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function validId($value) {
     return filter_var($value, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
@@ -20,26 +21,25 @@ $heading = !$id ? '管理影集' : ($delete ? '刪除影集' : '修改影集');
 try {
     if ($id === false || ($delete && !$id)) throw new RuntimeException('影集編號無效。');
     if (!$id) {
-        $sql = 'SELECT s.SeriesID, s.Title, c.Name AS Category, g.Name AS Genre,
+        $sql = 'SELECT s.SeriesID, s.Title, s.CategoryID, s.GenreID, c.Name AS Category, g.Name AS Genre,
                        s.Status, s.Rating, s.Comment
                 FROM series s
                 JOIN category c ON s.CategoryID = c.CategoryID
                 JOIN genre g ON s.GenreID = g.GenreID ORDER BY s.SeriesID DESC';
-        $rows = $conn->query($sql)->fetchAll();
+        // 與批次儲存使用相同的預備敘述型別，讓整數欄位比對一致。
+        $rows = g3Rows($conn, $sql);
     } else {
         $sql = 'SELECT * FROM series WHERE SeriesID = ?';
-        $stmt = $conn->prepare($sql);
-        $stmt->execute([$id]);
-        $record = $stmt->fetch();
+        $record = g3Rows($conn, $sql, 'i', [$id])[0] ?? null;
         if (!$record) throw new RuntimeException('找不到影集，可能已被刪除。');
         $token = hash_hmac('sha256', serialize([$heading, $id, $record]), $_SESSION['series_key']);
         if (!$delete) {
-            $categories = $conn->query('SELECT CategoryID, Name FROM category ORDER BY Name')->fetchAll();
-            $genres = $conn->query('SELECT GenreID, Name FROM genre ORDER BY Name')->fetchAll();
+            $categories = g3Rows($conn, 'SELECT CategoryID, Name FROM category ORDER BY Name');
+            $genres = g3Rows($conn, 'SELECT GenreID, Name FROM genre ORDER BY Name');
         }
     }
-} catch (PDOException $e) {
-    $error = formatDbError($e, '讀取資料失敗');
+} catch (PDOException | mysqli_sql_exception $e) {
+    $error = '讀取資料失敗，請確認資料表及權限。MariaDB '.g3Errno($e);
     $blocked = true;
 } catch (RuntimeException $e) {
     $error = $e->getMessage();
@@ -56,6 +56,15 @@ if (isset($token, $_SESSION['series_retry'][$token])) {
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $heading ?></title><link rel="stylesheet" href="series.css?v=1">
+<style>
+.batchbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding:14px;background:#eff5fa;border-radius:8px}
+.batchbar label,.batchbar select{margin:0;width:auto}
+.batchbar output{margin-right:auto;color:#36566d}
+.batchbar button:disabled{opacity:.55;cursor:default}
+.batch .pick{min-width:45px;width:45px;text-align:center}
+.batch input[type=checkbox]{display:inline-block;width:17px;height:17px;padding:0;margin:0;accent-color:#0075a6;cursor:pointer;vertical-align:middle}
+.batch table th,.batch table td{padding-inline:9px}
+</style>
 </head><body><main class="<?= $id ? 'editor' : '' ?>">
 <nav><strong>影集管理系統</strong><a href="series.php">← 返回影集列表</a></nav>
 <section>
@@ -63,13 +72,32 @@ if (isset($token, $_SESSION['series_retry'][$token])) {
 <?php if (!$id): ?><a class="btn" href="series_add.php">＋ 新增影集</a><?php endif; ?></header>
 <?php if ($error): ?><p role="alert"><?=h($error)?></p><?php endif; ?>
 <?php if (!$blocked && !$id): ?>
+<?php if (isset($_SESSION['batch_notice'])):
+    [$kind, $notice] = $_SESSION['batch_notice'];
+    unset($_SESSION['batch_notice']); ?>
+    <p role="<?=h($kind)?>"><?=h($notice)?></p>
+<?php endif; ?>
 <?php if (!$rows): ?><p>尚無影集，請點「新增影集」。</p>
 <?php else: ?>
+<!-- D：勾選後只更新觀看狀態。每列附帶簽章，避免組員的變更被蓋掉。 -->
+<form class="batch" method="post" action="series_batchsave.php">
+<input type="hidden" name="expected" value="">
+<div class="batchbar">
+<output id="picked" aria-live="polite">請勾選要修改的影集</output>
+<label for="target">批次修改狀態</label>
+<select name="target" id="target" required>
+<option value="">選擇狀態</option>
+<?php foreach ($states as $state): ?><option><?=$state?></option><?php endforeach; ?>
+</select>
+<button type="submit">套用變更</button>
+</div>
 <div class="scroll"><table>
-<thead><tr><th>編號</th><th>影集名稱</th><th>類型</th><th>風格</th><th>觀看狀態</th><th>評分</th><th>評語</th><th>操作</th></tr></thead>
+<thead><tr><th class="pick"><input id="all" type="checkbox" aria-label="全選影集"></th><th>編號</th><th>影集名稱</th><th>類型</th><th>風格</th><th>觀看狀態</th><th>評分</th><th>評語</th><th>操作</th></tr></thead>
 <tbody>
 <?php foreach ($rows as $row): ?>
 <tr>
+<?php $version = hash_hmac('sha256', 'batch:'.serialize($row), $_SESSION['series_key']); ?>
+<td class="pick"><input type="checkbox" name="selected[]" value="<?=h($row['SeriesID'].':'.$version)?>" aria-label="選取<?=h($row['Title'])?>"></td>
 <td><?=h($row['SeriesID'])?></td>
 <th scope="row"><?=h($row['Title'])?></th>
 <td><?=h($row['Category'])?></td><td><?=h($row['Genre'])?></td>
@@ -82,6 +110,30 @@ if (isset($token, $_SESSION['series_retry'][$token])) {
 </div></td></tr>
 <?php endforeach; ?>
 </tbody></table></div>
+</form>
+<script>
+const batch = document.querySelector('.batch');
+const all = document.getElementById('all');
+const picks = Array.from(batch.querySelectorAll('tbody input[type=checkbox]'));
+const submit = batch.querySelector('button');
+function refreshCount() {
+    const n = picks.filter(box => box.checked).length;
+    batch.elements['expected'].value = n;
+    all.checked = n === picks.length;
+    all.indeterminate = n > 0 && !all.checked;
+    document.getElementById('picked').textContent = '已選 ' + n + ' / ' + picks.length + ' 部';
+    submit.disabled = !n || !batch.elements['target'].value;
+    return n;
+}
+all.addEventListener('change', () => picks.forEach(box => box.checked = all.checked));
+batch.addEventListener('change', refreshCount);
+window.addEventListener('pageshow', refreshCount);
+batch.addEventListener('submit', event => {
+    const n = refreshCount();
+    if (!n || !confirm('將選取的 ' + n + ' 部影集改成「' + batch.elements['target'].value + '」？')) event.preventDefault();
+});
+refreshCount();
+</script>
 <?php endif; ?>
 <?php elseif (!$blocked && !$delete && (!$categories || !$genres)): ?>
 <p>請先建立至少一個類型與一個風格，才能儲存影集。</p>

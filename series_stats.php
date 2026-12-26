@@ -6,6 +6,7 @@ if (!is_file(__DIR__.'/.env')) {
     loadEnv(dirname($_SERVER['DOCUMENT_ROOT']).'/g3-watchlist/.env');
 }
 require_once __DIR__.'/load_db.php';
+require_once __DIR__.'/series_db_compat.php';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
 // 固定三個狀態，讓沒有作品的狀態也能顯示 0。
@@ -13,28 +14,28 @@ $counts = ['已觀看'=>0, '觀看中'=>0, '尚未觀看'=>0];
 $error = '';
 try {
     // 同一個讀取交易，避免同時有人編輯時三區的總數不一致。
-    $conn->exec('SET TRANSACTION READ ONLY');
-    $conn->beginTransaction();
+    if ($conn instanceof PDO) $conn->beginTransaction();
+    else $conn->begin_transaction(MYSQLI_TRANS_START_READ_ONLY);
 
     // 1. 各觀看狀態的作品數量。
-    $result = $conn->query("SELECT Status, COUNT(*) AS total FROM series GROUP BY Status");
-    while ($row = $result->fetch()) {
+    $result = g3Rows($conn, "SELECT Status, COUNT(*) AS total FROM series GROUP BY Status");
+    foreach ($result as $row) {
         $counts[$row['Status']] = (int)$row['total'];
     }
 
     // 2. 類型。LEFT JOIN 保留空類型，COUNT(SeriesID) 只計算實際作品。
-    $categories = $conn->query("
+    $categories = g3Rows($conn, "
         SELECT c.CategoryID AS id, c.Name,
                COUNT(s.SeriesID) AS total,
                SUM(CASE WHEN s.Status = '已觀看' THEN 1 ELSE 0 END) AS watched,
-               ROUND(AVG(s.Rating), 2) AS score
+               getCategoryAvgRating(c.CategoryID) AS score
         FROM category c LEFT JOIN series s ON c.CategoryID = s.CategoryID
         GROUP BY c.CategoryID, c.Name
         ORDER BY total DESC, c.CategoryID ASC
-    ")->fetchAll();
+    ");
 
     // 3. 風格。AVG 會略過未評分的 NULL。
-    $genres = $conn->query("
+    $genres = g3Rows($conn, "
         SELECT g.GenreID AS id, g.Name,
                COUNT(s.SeriesID) AS total,
                SUM(CASE WHEN s.Status = '已觀看' THEN 1 ELSE 0 END) AS watched,
@@ -42,13 +43,11 @@ try {
         FROM genre g LEFT JOIN series s ON g.GenreID = s.GenreID
         GROUP BY g.GenreID, g.Name
         ORDER BY total DESC, g.GenreID ASC
-    ")->fetchAll();
+    ");
     $conn->commit();
-} catch (PDOException $e) {
-    if ($conn->inTransaction()) {
-        $conn->rollBack();
-    }
-    $error = formatDbError($e, '無法讀取統計資料，請確認三張表的欄位與讀取權限');
+} catch (PDOException | mysqli_sql_exception $e) {
+    if (!($conn instanceof PDO) || $conn->inTransaction()) $conn->rollback();
+    $error = '無法讀取統計資料，請確認三張表的欄位與讀取權限。MariaDB '.g3Errno($e);
 }
 $total = array_sum($counts);
 function percent($n, $total) {
