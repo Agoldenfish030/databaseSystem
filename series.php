@@ -6,6 +6,7 @@ if (!is_file(__DIR__.'/.env')) {
     loadEnv(dirname($_SERVER['DOCUMENT_ROOT']).'/g3-watchlist/.env');
 }
 require_once __DIR__.'/load_db.php';
+require_once __DIR__.'/series_db_compat.php';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
 $message = $_SESSION['series_message'] ?? '';
@@ -14,7 +15,7 @@ $saveError = $_SESSION['series_error'] ?? '';
 unset($_SESSION['series_error']);
 $error = '';
 $rows = [];
-// 從網址讀取條件。排序限定在固定清單，所有搜尋值透過 PDO 參數綁定傳入。
+// 從網址讀取條件。排序限定在固定清單，所有搜尋值透過 參數綁定 傳入。
 function queryText($key) {
     return is_string($_GET[$key] ?? null) ? trim($_GET[$key]) : '';
 }
@@ -26,12 +27,12 @@ function selectedIds($key) {
     return array_values($ids);
 }
 $sorts = [
-    'new' => ['最新加入', 's.SeriesID DESC'],
-    'old' => ['最早加入', 's.SeriesID ASC'],
-    'high' => ['評分由高到低', 's.Rating IS NULL, s.Rating DESC, s.SeriesID DESC'],
-    'low' => ['評分由低到高', 's.Rating IS NULL, s.Rating ASC, s.SeriesID DESC'],
-    'az' => ['名稱升冪', 's.Title ASC, s.SeriesID DESC'],
-    'za' => ['名稱降冪', 's.Title DESC, s.SeriesID DESC'],
+    'new' => '最新加入',
+    'old' => '最早加入',
+    'high' => '評分由高到低',
+    'low' => '評分由低到高',
+    'az' => '名稱升冪',
+    'za' => '名稱降冪',
 ];
 $sort = queryText('sort');
 if (!isset($sorts[$sort])) $sort = 'new';
@@ -45,45 +46,18 @@ if (!isset($ratings[$rating])) $rating = '';
 $cats = selectedIds('cat');
 $genres = selectedIds('genre');
 $choices = [];
-$where = [];
-$params = [];
-if ($q !== '') {
-    // LOCATE 讓 % 和 _ 也能當作一般字元搜尋。
-    $where[] = 'LOCATE(?, s.Title) > 0';
-    $params[] = $q;
-}
-// 同一欄的多個選項用 IN 表示「或」，不同欄位用 AND 串起來。
-foreach (['s.CategoryID'=>$cats, 's.GenreID'=>$genres] as $column=>$ids) {
-    if (!$ids) continue;
-    $marks = implode(',', array_fill(0, count($ids), '?'));
-    $where[] = "$column IN ($marks)";
-    array_push($params, ...$ids);
-}
-if ($status !== '') {
-    $where[] = 's.Status = ?';
-    $params[] = $status;
-}
-if ($rating === 'none') {
-    $where[] = 's.Rating IS NULL';
-} elseif ($rating !== '') {
-    $where[] = 's.Rating >= ?';
-    $params[] = $rating;
-}
+$filtered = $q !== '' || $cats || $genres || $status !== '' || $rating !== '';
+// C：同一欄多選取聯集，不同欄位須同時符合。
+$catList = implode(',', $cats);
+$genreList = implode(',', $genres);
+$minRating = $rating === 'none' ? -1 : (int)$rating;
 try {
-    $choices['cat'] = ['類型', $cats, $conn->query('SELECT CategoryID AS id, Name FROM category ORDER BY CategoryID')->fetchAll()];
-    $choices['genre'] = ['風格', $genres, $conn->query('SELECT GenreID AS id, Name FROM genre ORDER BY GenreID')->fetchAll()];
-    $sql = 'SELECT s.SeriesID, s.Title, c.Name AS Category, g.Name AS Genre,
-                   s.Status, s.Rating, s.Comment
-            FROM series s
-            JOIN category c ON s.CategoryID = c.CategoryID
-            JOIN genre g ON s.GenreID = g.GenreID';
-    if ($where) $sql .= ' WHERE '.implode(' AND ', $where);
-    $sql .= ' ORDER BY '.$sorts[$sort][1];
-    $stmt = $conn->prepare($sql);
-    $stmt->execute($params);
-    $rows = $stmt->fetchAll();
-} catch (PDOException $e) {
-    $error = formatDbError($e, '無法讀取影集');
+    $choices['cat'] = ['類型', $cats, g3Rows($conn, 'SELECT CategoryID AS id, Name FROM category ORDER BY CategoryID')];
+    $choices['genre'] = ['風格', $genres, g3Rows($conn, 'SELECT GenreID AS id, Name FROM genre ORDER BY GenreID')];
+    $rows = g3Rows($conn, 'CALL g3_search_series(?, ?, ?, ?, ?, ?)', 'ssssis',
+                   [$q, $catList, $genreList, $status, $minRating, $sort]);
+} catch (PDOException | mysqli_sql_exception $e) {
+    $error = '無法讀取影集，請確認三張表的欄位及查詢權限。MariaDB ' . g3Errno($e);
 }
 ?>
 <!doctype html>
@@ -107,7 +81,7 @@ try {
 <?php foreach ($ratings as $value=>$label): ?><option value="<?=$value?>" <?=$rating === (string)$value ? 'selected' : ''?>><?=$label?></option><?php endforeach; ?>
 </select></label>
 <label>排序<select name="sort">
-<?php foreach ($sorts as $value=>$item): ?><option value="<?=$value?>" <?=$sort === $value ? 'selected' : ''?>><?=$item[0]?></option><?php endforeach; ?>
+<?php foreach ($sorts as $value=>$item): ?><option value="<?=$value?>" <?=$sort === $value ? 'selected' : ''?>><?=$item?></option><?php endforeach; ?>
 </select></label>
 </div>
 <?php foreach ($choices as $key=>[$label,$picked,$items]): ?>
@@ -124,7 +98,7 @@ try {
 <a href="series.php">清除條件</a><button type="submit">搜尋</button></div>
 </form>
 <?php if ($error): ?><p role="alert"><?=h($error)?></p>
-<?php elseif (!$rows && $where): ?><p role="status">查無符合條件的影集。請調整條件或<a href="series.php">顯示全部影集</a>。</p>
+<?php elseif (!$rows && $filtered): ?><p role="status">查無符合條件的影集。請調整條件或<a href="series.php">顯示全部影集</a>。</p>
 <?php elseif (!$rows): ?><p>尚未新增影集。請從「管理影集」新增第一筆資料。</p>
 <?php else: ?>
 <div class="scroll"><table>
