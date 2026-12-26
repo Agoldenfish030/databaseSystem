@@ -90,7 +90,7 @@ try {
 <!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>影集管理系統</title><link rel="stylesheet" href="series.css?v=2">
+<title>影集管理系統</title><link rel="stylesheet" href="series.css?v=<?=filemtime(__DIR__.'/series.css')?>">
 </head><body><main>
 <nav><strong>影集管理系統</strong><a href="main.php">← 返回主頁</a></nav>
 <section>
