@@ -1,5 +1,6 @@
 <?php
-session_start();
+$live = ($_SERVER['HTTP_X_G3_SEARCH'] ?? '') === '1';
+if (!$live) session_start();
 // 支援先前放在 htdocs 外的 .env，以及組員目前使用的同層 .env。
 if (!is_file(__DIR__.'/.env')) {
     require_once __DIR__.'/load_env.php';
@@ -9,10 +10,13 @@ require_once __DIR__.'/load_db.php';
 require_once __DIR__.'/series_db_compat.php';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
+if (!$live) {
 $message = $_SESSION['series_message'] ?? '';
 unset($_SESSION['series_message']);
 $saveError = $_SESSION['series_error'] ?? '';
 unset($_SESSION['series_error']);
+session_write_close();
+}
 $error = '';
 $rows = [];
 // 從網址讀取條件。排序限定在固定清單，所有搜尋值透過 參數綁定 傳入。
@@ -52,14 +56,23 @@ $catList = implode(',', $cats);
 $genreList = implode(',', $genres);
 $minRating = $rating === 'none' ? -1 : (int)$rating;
 try {
+    if (!$live) {
     $choices['cat'] = ['類型', $cats, g3Rows($conn, 'SELECT CategoryID AS id, Name FROM category ORDER BY CategoryID')];
     $choices['genre'] = ['風格', $genres, g3Rows($conn, 'SELECT GenreID AS id, Name FROM genre ORDER BY GenreID')];
+    }
     $rows = g3Rows($conn, 'CALL g3_search_series(?, ?, ?, ?, ?, ?)', 'ssssis',
                    [$q, $catList, $genreList, $status, $minRating, $sort]);
 } catch (PDOException | mysqli_sql_exception $e) {
     $error = '無法讀取影集，請確認三張表的欄位及查詢權限。MariaDB ' . g3Errno($e);
 }
-?>
+if ($live) {
+    header('Content-Type: text/html; charset=UTF-8');
+    header('Cache-Control: no-store');
+    header('X-G3-Count: '.count($rows));
+    if ($error) http_response_code(500);
+}
+header('Vary: X-G3-Search');
+if (!$live): ?>
 <!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +80,7 @@ try {
 </head><body><main>
 <nav><strong>影集管理系統</strong><a href="main.php">← 返回主頁</a></nav>
 <section>
-<header><h1>影集一覽 <small><?= count($rows) ?> 部</small></h1>
+<header><h1>影集一覽 <small id="count" aria-live="polite"><?= count($rows) ?> 部</small></h1>
 <a class="btn" href="series_edit.php">管理影集</a></header>
 <?php if ($message): ?><p role="status"><?=h($message)?></p><?php endif; ?>
 <?php if ($saveError): ?><p role="alert"><?=h($saveError)?></p><?php endif; ?>
@@ -97,6 +110,9 @@ try {
 <div class="apply"><small>未勾選代表不限。同一欄符合任一項即可，跨欄須同時符合。</small>
 <a href="series.php">清除條件</a><button type="submit">搜尋</button></div>
 </form>
+<p role="alert" id="searchError" hidden></p>
+<div id="results">
+<?php endif; ?>
 <?php if ($error): ?><p role="alert"><?=h($error)?></p>
 <?php elseif (!$rows && $filtered): ?><p role="status">查無符合條件的影集。請調整條件或<a href="series.php">顯示全部影集</a>。</p>
 <?php elseif (!$rows): ?><p>尚未新增影集。請從「管理影集」新增第一筆資料。</p>
@@ -116,4 +132,78 @@ try {
 <?php endforeach; ?>
 </tbody></table></div>
 <?php endif; ?>
-</section></main></body></html>
+<?php if (!$live): ?>
+</div></section></main>
+<script>
+(() => {
+  if (!window.fetch || !window.AbortController || !window.URLSearchParams) return;
+  const form = document.querySelector('form.filters');
+  const input = form.elements.q;
+  const out = document.getElementById('results');
+  const count = document.getElementById('count');
+  const error = document.getElementById('searchError');
+  let timer, request, version = 0, composing = false;
+  function cancel() {
+    version++;
+    clearTimeout(timer);
+    if (request) request.abort();
+    out.removeAttribute('aria-busy');
+  }
+  function search(delay = 0, reset = false) {
+    cancel();
+    const current = version;
+    const url = new URL(form.action);
+    if (!reset) url.search = new URLSearchParams(new FormData(form));
+    error.hidden = true;
+    out.setAttribute('aria-busy','true');
+    timer = setTimeout(async () => {
+      request = new AbortController();
+      const timeout = setTimeout(() => { if (current === version) request.abort(); }, 10000);
+      try {
+        const response = await fetch(url, {
+          headers: {'X-G3-Search':'1'}, signal:request.signal, cache:'no-store'
+        });
+        const n = response.headers.get('X-G3-Count');
+        if (!response.ok || n === null) throw new Error();
+        const html = await response.text();
+        if (current !== version) return;
+        out.innerHTML = html;
+        count.textContent = n + ' 部';
+        history.replaceState(null, '', url.href);
+      } catch (e) {
+        if (current !== version) return;
+        error.textContent = '即時搜尋失敗，目前保留上次結果。請按「搜尋」重新載入。';
+        error.hidden = false;
+      } finally {
+        clearTimeout(timeout);
+        if (current === version) out.removeAttribute('aria-busy');
+      }
+    }, delay);
+  }
+  input.addEventListener('compositionstart', () => { composing = true; cancel(); });
+  input.addEventListener('compositionend', () => { composing = false; search(300); });
+  input.addEventListener('input', e => { if (!composing && !e.isComposing) search(300); });
+  form.addEventListener('change', e => {
+    if (e.target !== input && !composing) search();
+  });
+  form.addEventListener('submit', e => {
+    if (!error.hidden) return;
+    e.preventDefault();
+    if (!composing) search();
+  });
+  function clear(e) {
+    if (!e.target.closest('a[href="series.php"]') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    input.value = '';
+    form.elements.status.value = '';
+    form.elements.rating.value = '';
+    form.elements.sort.value = 'new';
+    form.querySelectorAll('[type=checkbox]').forEach(box => box.checked = false);
+    search(0, true);
+  }
+  form.addEventListener('click', clear);
+  out.addEventListener('click', clear);
+})();
+</script>
+</body></html>
+<?php endif; ?>
