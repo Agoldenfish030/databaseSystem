@@ -82,10 +82,11 @@ function groupTable($label, $key, $rows, $total) {
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>觀看統計｜影集管理系統</title>
-<link rel="stylesheet" href="series.css?v=2">
-<link rel="stylesheet" href="series_stats.css?v=1">
+<script src="theme.js?v=<?=filemtime(__DIR__.'/theme.js')?>"></script>
+<link rel="stylesheet" href="series.css?v=<?=filemtime(__DIR__.'/series.css')?>">
+<link rel="stylesheet" href="series_stats.css?v=<?=filemtime(__DIR__.'/series_stats.css')?>">
 </head><body><main>
-<nav><strong>影集管理系統</strong><a href="main.php">← 返回主頁</a></nav>
+<nav><strong>影集管理系統</strong><div class="nav-actions"><a href="main.php">← 返回主頁</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="切換深色模式"></button></div></nav>
 <header><h1>觀看統計</h1><small>統計範圍為全部影集</small></header>
 <?php if ($error): ?><p role="alert"><?=h($error)?></p>
 <?php else: ?>

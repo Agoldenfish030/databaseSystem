@@ -24,11 +24,13 @@ try {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>首頁｜影集追蹤清單</title>
+<script src="theme.js?v=<?=filemtime(__DIR__.'/theme.js')?>"></script>
 <link rel="stylesheet" href="main_home.css?v=<?=filemtime(__DIR__.'/main_home.css')?>">
 </head>
 <body>
 <header><div class="wrap">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#036c9e"/><path fill="white" d="M16 10L32 20 16 30Z"/><path stroke="#80e1fa" stroke-width="3" stroke-linecap="round" d="M10 12V28"/></svg>影集管理系統</div>
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="切換深色模式"></button>
 </div></header>
 <main class="wrap">
 <section class="hero">

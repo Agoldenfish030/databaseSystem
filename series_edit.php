@@ -55,18 +55,18 @@ if (isset($token, $_SESSION['series_retry'][$token])) {
 <!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= $heading ?></title><link rel="stylesheet" href="series.css?v=1">
+<title><?= $heading ?></title><script src="theme.js?v=<?=filemtime(__DIR__.'/theme.js')?>"></script><link rel="stylesheet" href="series.css?v=<?=filemtime(__DIR__.'/series.css')?>">
 <style>
-.batchbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding:14px;background:#eff5fa;border-radius:8px}
+.batchbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px}
 .batchbar label,.batchbar select{margin:0;width:auto}
-.batchbar output{margin-right:auto;color:#36566d}
+.batchbar output{margin-right:auto;color:var(--text-muted)}
 .batchbar button:disabled{opacity:.55;cursor:default}
 .batch .pick{min-width:45px;width:45px;text-align:center}
-.batch input[type=checkbox]{display:inline-block;width:17px;height:17px;padding:0;margin:0;accent-color:#0075a6;cursor:pointer;vertical-align:middle}
+.batch input[type=checkbox]{display:inline-block;width:17px;height:17px;padding:0;margin:0;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
 .batch table th,.batch table td{padding-inline:9px}
 </style>
 </head><body><main class="<?= $id ? 'editor' : '' ?>">
-<nav><strong>影集管理系統</strong><a href="series.php">← 返回影集列表</a></nav>
+<nav><strong>影集管理系統</strong><div class="nav-actions"><a href="series.php">← 返回影集列表</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="切換深色模式"></button></div></nav>
 <section>
 <header><h1><?=h($heading)?></h1>
 <?php if (!$id): ?><a class="btn" href="series_add.php">＋ 新增影集</a><?php endif; ?></header>
