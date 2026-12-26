@@ -1,21 +1,17 @@
 <?php
-    // 1. 資料庫連線設定 (MariaDB)
+    // 1. 資料庫連線設定 (MariaDB，沿用 load_db.php 建立的 $conn)
     require_once __DIR__ . '/load_db.php';
 
+    $errorMsg = '';
+    $seriesList = [];
+
     try {
-        $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
-        $pdo = new PDO($dsn, $username, $password, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-
         // 2. 查詢 series 資料表
-        $stmt = $pdo->query("SELECT * FROM series ORDER BY SeriesID ASC");
-        $seriesList = $stmt->fetchAll();
+        $result = $conn->query("SELECT * FROM series ORDER BY SeriesID ASC");
+        $seriesList = $result->fetch_all(MYSQLI_ASSOC);
 
-    } catch (PDOException $e) {
-        $errorMsg = "資料庫連線或查詢失敗：" . $e->getMessage();
-        $seriesList = [];
+    } catch (mysqli_sql_exception $e) {
+        $errorMsg = "資料庫查詢失敗：" . $e->getMessage();
     }
     ?>
 <!DOCTYPE html>
@@ -52,11 +48,6 @@
             <!-- Pico CSS 響應式捲動表格 -->
     		<div class="overflow-auto">
                 <?php
-                    // 如果有連線或 SQL 錯誤，直接印出紅字
-                    if (!empty($errorMsg)) {
-    			echo '<p style="color: red; font-weight: bold;">' . htmlspecialchars($errorMsg) . '</p>';
-                    }
-
                     // 如果有抓到資料，就畫出表格
                     if (count($seriesList) > 0) {
     			echo '<table>';
