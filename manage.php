@@ -58,14 +58,14 @@
 </head>
 <body>
     <main class="container">
-            <!-- 頂部導覽列：對應架構圖 main.php -> manage.php -> manage_save.php -->
+            <!-- 頂部導覽列：對應架構圖 main.php -> manage.php -> manage-save.php -->
             <nav>
                 <ul>
                     <li><strong>分類與類型管理 (Manage)</strong></li>
     		</ul>
                 <ul>
-                    <li><a href="main.php" class="secondary">← 返回主頁 (main.php)</a></li>
-                    <li><a role="button">編輯類型與風格</a></li>
+                    <li><a href="main.php" class="secondary">← 返回主頁</a></li>
+                    <li><a href="manage-save.php" role="button">編輯類型與風格</a></li>
     		</ul>
             </nav>
 
