@@ -129,7 +129,7 @@ try {
 <?php elseif (!$rows): ?><p>尚未新增影集。請從「管理影集」新增第一筆資料。</p>
 <?php else: ?>
 <div class="scroll"><table>
-<thead><tr><th>編號</th><th>影集名稱</th><th>類型</th><th>風格</th><th>觀看狀態</th><th>評分</th><th>評語</th><th>操作</th></tr></thead>
+<thead><tr><th>編號</th><th>影集名稱</th><th>類型</th><th>風格</th><th>觀看狀態</th><th>評分</th><th>評語</th></tr></thead>
 <tbody>
 <?php foreach ($rows as $row): ?>
 <tr>
@@ -139,10 +139,6 @@ try {
 <td><span class="badge"><?=h($row['Status'])?></span></td>
 <td class="score"><?=$row['Rating'] === null ? '未評分' : '★ '.h($row['Rating'])?></td>
 <td class="note"><?=h($row['Comment'] ?? '—')?></td>
-<td><div class="links">
-<a href="series_edit.php?id=<?=(int)$row['SeriesID']?>">修改</a>
-<a class="red" href="series_edit.php?id=<?=(int)$row['SeriesID']?>&amp;action=delete">刪除</a>
-</div></td>
 </tr>
 <?php endforeach; ?>
 </tbody></table></div>
