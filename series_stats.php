@@ -13,11 +13,12 @@ $counts = ['已觀看'=>0, '觀看中'=>0, '尚未觀看'=>0];
 $error = '';
 try {
     // 同一個讀取交易，避免同時有人編輯時三區的總數不一致。
-    $conn->begin_transaction(MYSQLI_TRANS_START_READ_ONLY);
+    $conn->exec('SET TRANSACTION READ ONLY');
+    $conn->beginTransaction();
 
     // 1. 各觀看狀態的作品數量。
     $result = $conn->query("SELECT Status, COUNT(*) AS total FROM series GROUP BY Status");
-    while ($row = $result->fetch_assoc()) {
+    while ($row = $result->fetch()) {
         $counts[$row['Status']] = (int)$row['total'];
     }
 
@@ -30,7 +31,7 @@ try {
         FROM category c LEFT JOIN series s ON c.CategoryID = s.CategoryID
         GROUP BY c.CategoryID, c.Name
         ORDER BY total DESC, c.CategoryID ASC
-    ")->fetch_all(MYSQLI_ASSOC);
+    ")->fetchAll();
 
     // 3. 風格。AVG 會略過未評分的 NULL。
     $genres = $conn->query("
@@ -41,11 +42,13 @@ try {
         FROM genre g LEFT JOIN series s ON g.GenreID = s.GenreID
         GROUP BY g.GenreID, g.Name
         ORDER BY total DESC, g.GenreID ASC
-    ")->fetch_all(MYSQLI_ASSOC);
+    ")->fetchAll();
     $conn->commit();
-} catch (mysqli_sql_exception $e) {
-    $conn->rollback();
-    $error = '無法讀取統計資料，請確認三張表的欄位與讀取權限。MariaDB '.$e->getCode();
+} catch (PDOException $e) {
+    if ($conn->inTransaction()) {
+        $conn->rollBack();
+    }
+    $error = formatDbError($e, '無法讀取統計資料，請確認三張表的欄位與讀取權限');
 }
 $total = array_sum($counts);
 function percent($n, $total) {
