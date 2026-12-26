@@ -1,32 +1,77 @@
 /* 僅由獨立統計頁載入。 */
-main{--blue:#0878ac;--teal:#0a9687;--grey:#c4d4e0;font-variant-numeric:tabular-nums}
+:root{
+  --stats-blue:#0878ac;
+  --stats-teal:#0a9687;
+  --stats-grey:#c4d4e0;
+  --stats-ring-bg:#ffffff;
+  --stats-ring-text:#52687c;
+  --stats-ring-strong:#20384d;
+  --stats-card-bg:#f5f8fb;
+  --stats-card-hover:#e8f3fb;
+  --stats-card-text:#354d62;
+  --stats-track-bg:#e9f0f5;
+  --stats-star:#ce8300;
+  --stats-hint:#546a7d;
+}
+:root[data-theme="dark"]{
+  --stats-blue:#38bdf8;
+  --stats-teal:#2dd4bf;
+  --stats-grey:#293a54;
+  --stats-ring-bg:#131d2f;
+  --stats-ring-text:#94a8c2;
+  --stats-ring-strong:#e6edf7;
+  --stats-card-bg:#19273f;
+  --stats-card-hover:#203250;
+  --stats-card-text:#d3e0f0;
+  --stats-track-bg:#21324d;
+  --stats-star:#fbbf24;
+  --stats-hint:#94a8c2;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --stats-blue:#38bdf8;
+    --stats-teal:#2dd4bf;
+    --stats-grey:#293a54;
+    --stats-ring-bg:#131d2f;
+    --stats-ring-text:#94a8c2;
+    --stats-ring-strong:#e6edf7;
+    --stats-card-bg:#19273f;
+    --stats-card-hover:#203250;
+    --stats-card-text:#d3e0f0;
+    --stats-track-bg:#21324d;
+    --stats-star:#fbbf24;
+    --stats-hint:#94a8c2;
+  }
+}
+
+main{--blue:var(--stats-blue);--teal:var(--stats-teal);--grey:var(--stats-grey);font-variant-numeric:tabular-nums}
 header{margin:24px 0 15px}
 h2{font-size:20px;margin:0 0 18px}
 h2 small{margin-left:8px}
 .overview,.statuses,.tables{display:grid;align-items:center;gap:20px}
 .overview{grid-template-columns:auto 1fr;gap:6%;padding:26px 6%}
 .ring{width:158px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) var(--first),var(--teal) var(--first) var(--second),var(--grey) var(--second))}
-.ring div{width:78%;aspect-ratio:1;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#52687c;font-size:14px}
-.ring strong{font-size:28px;color:#20384d;line-height:1.3}
+.ring div{width:78%;aspect-ratio:1;border-radius:50%;background:var(--stats-ring-bg);display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--stats-ring-text);font-size:14px}
+.ring strong{font-size:28px;color:var(--stats-ring-strong);line-height:1.3}
 .statuses{grid-template-columns:repeat(3,1fr)}
-.statuses a{color:#354d62;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;background:#f5f8fb;padding:12px 18px;border-radius:9px}
-.statuses a:hover{background:#e8f3fb;text-decoration:none}
+.statuses a{color:var(--stats-card-text);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;background:var(--stats-card-bg);border:1px solid var(--border);padding:12px 18px;border-radius:9px;transition:background-color .15s,border-color .15s}
+.statuses a:hover{background:var(--stats-card-hover);border-color:var(--accent-checked-border);text-decoration:none}
 .label{width:100%;font-size:15px}
 .label:before{content:"";display:inline-block;height:10px;width:10px;border-radius:50%;margin-right:8px;background:var(--blue)}
 .statuses a:nth-child(2) .label:before{background:var(--teal)}
 .statuses a:nth-child(3) .label:before{background:var(--grey)}
-.statuses strong{font-size:26px;color:#20384d}
+.statuses strong{font-size:26px;color:var(--stats-ring-strong)}
 .tables{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px;align-items:start}
 th,td{min-width:0;padding:12px 10px;text-align:right}
 th:first-child{text-align:left;width:25%}
 th:nth-child(2){width:36%}
 td:last-child{white-space:nowrap}
 .number{display:flex;align-items:center;gap:10px;justify-content:flex-end}
-.track{width:75%;background:#e9f0f5;border-radius:6px;margin-right:auto}
+.track{width:75%;background:var(--stats-track-bg);border-radius:6px;margin-right:auto}
 .track div{height:8px;background:var(--blue);border-radius:6px}
 .genre .track div{background:var(--teal)}
-.star{color:#ce8300}
-.hint{color:#546a7d;font-size:14px;margin:18px 2px}
+.star{color:var(--stats-star)}
+.hint{color:var(--stats-hint);font-size:14px;margin:18px 2px}
 @media(max-width:960px){.tables{grid-template-columns:1fr}.statuses{gap:8px}.overview{padding:22px;gap:24px}.statuses a{padding:10px}}
 @media(max-width:720px){
 .overview{grid-template-columns:1fr;padding:16px;gap:16px}.ring{margin:auto;width:135px}.summary h2{text-align:center}

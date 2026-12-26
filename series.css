@@ -1,53 +1,176 @@
-/* 只套用在影集列表與表單，不改首頁和分類管理。 */
+/* 套用在影集列表、新增/編輯表單與觀看統計 */
+:root{
+  color-scheme:light;
+  --bg:#f4f6f9;
+  --surface:#ffffff;
+  --surface-2:#eff4f9;
+  --surface-filter:#f5f8fb;
+  --surface-hover:#f8fbfe;
+  --border:#dee6ef;
+  --border-input:#b8c8d6;
+  --border-chip:#cedbe5;
+  --text:#23364b;
+  --text-muted:#617386;
+  --text-thead:#465e74;
+  --accent:#0075a6;
+  --accent-hover:#005f88;
+  --accent-link:#006995;
+  --accent-bar:#0479aa;
+  --accent-soft:#e1f2fa;
+  --accent-soft-text:#00638c;
+  --accent-checked-text:#005581;
+  --accent-checked-border:#1587b5;
+  --focus-ring:rgba(0,117,166,.22);
+  --star:#956000;
+  --danger:#b12c38;
+  --danger-hover:#95222d;
+  --danger-text:#ac2b37;
+  --danger-soft:#ffefef;
+  --danger-border:#f4c5c9;
+  --success-text:#146844;
+  --success-soft:#e1f6ec;
+  --success-border:#a8e2c7;
+  --shadow:0 4px 20px rgba(32,56,84,.05);
+  --toggle-bg:#ffffff;
+  --toggle-border:#cad7e4;
+  --toggle-text:#23364b;
+  --toggle-hover-bg:#eaf3fb;
+  --toggle-hover-border:#0075a6;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1220;
+  --surface:#131d2f;
+  --surface-2:#19273f;
+  --surface-filter:#152136;
+  --surface-hover:#1a2942;
+  --border:#253652;
+  --border-input:#2f4466;
+  --border-chip:#2d4160;
+  --text:#e6edf7;
+  --text-muted:#94a8c2;
+  --text-thead:#b7c7dc;
+  --accent:#0284c7;
+  --accent-hover:#0ea5e9;
+  --accent-link:#38bdf8;
+  --accent-bar:#38bdf8;
+  --accent-soft:rgba(56,189,248,.16);
+  --accent-soft-text:#7dd3fc;
+  --accent-checked-text:#bae6fd;
+  --accent-checked-border:#38bdf8;
+  --focus-ring:rgba(56,189,248,.25);
+  --star:#fbbf24;
+  --danger:#dc2626;
+  --danger-hover:#ef4444;
+  --danger-text:#f87171;
+  --danger-soft:rgba(239,68,68,.15);
+  --danger-border:rgba(248,113,113,.38);
+  --success-text:#34d399;
+  --success-soft:rgba(16,185,129,.15);
+  --success-border:rgba(52,211,153,.35);
+  --shadow:0 10px 28px rgba(2,8,20,.45);
+  --toggle-bg:#162236;
+  --toggle-border:#2c4162;
+  --toggle-text:#dce8f7;
+  --toggle-hover-bg:#1d2e49;
+  --toggle-hover-border:#38bdf8;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b1220;
+    --surface:#131d2f;
+    --surface-2:#19273f;
+    --surface-filter:#152136;
+    --surface-hover:#1a2942;
+    --border:#253652;
+    --border-input:#2f4466;
+    --border-chip:#2d4160;
+    --text:#e6edf7;
+    --text-muted:#94a8c2;
+    --text-thead:#b7c7dc;
+    --accent:#0284c7;
+    --accent-hover:#0ea5e9;
+    --accent-link:#38bdf8;
+    --accent-bar:#38bdf8;
+    --accent-soft:rgba(56,189,248,.16);
+    --accent-soft-text:#7dd3fc;
+    --accent-checked-text:#bae6fd;
+    --accent-checked-border:#38bdf8;
+    --focus-ring:rgba(56,189,248,.25);
+    --star:#fbbf24;
+    --danger:#dc2626;
+    --danger-hover:#ef4444;
+    --danger-text:#f87171;
+    --danger-soft:rgba(239,68,68,.15);
+    --danger-border:rgba(248,113,113,.38);
+    --success-text:#34d399;
+    --success-soft:rgba(16,185,129,.15);
+    --success-border:rgba(52,211,153,.35);
+    --shadow:0 10px 28px rgba(2,8,20,.45);
+    --toggle-bg:#162236;
+    --toggle-border:#2c4162;
+    --toggle-text:#dce8f7;
+    --toggle-hover-bg:#1d2e49;
+    --toggle-hover-border:#38bdf8;
+  }
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6f9;color:#23364b;font:16px/1.6 "Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;transition:background-color .2s ease,color .2s ease}
 main{width:min(1180px,94%);margin:32px auto}
 .editor{max-width:720px}
 nav,header,footer,.links{display:flex;justify-content:space-between;align-items:center;gap:16px}
 nav{margin-bottom:22px;font-size:17px}
-nav strong{border-left:5px solid #0479aa;padding-left:12px;font-size:20px}
-a{color:#006995;text-decoration:none}
+nav strong{border-left:5px solid var(--accent-bar);padding-left:12px;font-size:20px}
+.nav-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+a{color:var(--accent-link);text-decoration:none}
 a:hover{text-decoration:underline}
-section{background:white;padding:28px;border-radius:12px;box-shadow:0 4px 20px #2038540d;border:1px solid #dee6ef;overflow-wrap:anywhere}
+section{background:var(--surface);padding:28px;border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--border);overflow-wrap:anywhere}
 h1{font-size:25px;margin:0}
-small{color:#617386;font-size:14px;font-weight:400}
+small{color:var(--text-muted);font-size:14px;font-weight:400}
 h1 small{margin-left:6px}
-button,.btn{display:inline-block;background:#0075a6;color:white;padding:10px 18px;font:inherit;border:none;border-radius:7px;cursor:pointer}
-button:hover,.btn:hover{filter:brightness(.9);text-decoration:none}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;padding:10px 18px;font:inherit;border:none;border-radius:7px;cursor:pointer;transition:background-color .15s,border-color .15s}
+button:hover,.btn:hover{background:var(--accent-hover);text-decoration:none}
+button.theme-toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--toggle-bg);border:1px solid var(--toggle-border);color:var(--toggle-text);font-size:14px;font-weight:600;line-height:1.3}
+button.theme-toggle:hover,button.theme-toggle:focus-visible{background:var(--toggle-hover-bg);border-color:var(--toggle-hover-border);color:var(--toggle-text);outline:none}
+button.theme-toggle svg{width:15px;height:15px;flex-shrink:0}
 .scroll{overflow:auto;margin-top:20px}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
-th,td{padding:15px 12px;border-bottom:1px solid #e3eaf1;min-width:76px;max-width:225px}
-thead{background:#eff4f9;color:#465e74;white-space:nowrap}
+th,td{padding:15px 12px;border-bottom:1px solid var(--border);min-width:76px;max-width:225px}
+thead{background:var(--surface-2);color:var(--text-thead);white-space:nowrap}
 tbody th,.note{min-width:140px}
-tbody tr:hover{background:#f8fbfe}
+tbody tr:hover{background:var(--surface-hover)}
 .note{white-space:pre-wrap;min-width:172px}
 .links{justify-content:flex-start;white-space:nowrap}
-.red,[role=alert]{color:#ac2b37}
-.danger{background:#b12c38}
-.badge{white-space:nowrap;border-radius:16px;background:#e1f2fa;color:#00638c;padding:5px 10px;font-size:14px}
-.score{white-space:nowrap;color:#956000}
-[role=status],[role=alert]{padding:12px 16px;border-radius:6px}
-[role=status]{background:#e1f6ec;color:#146844}
-[role=alert]{background:#ffefef}
+.red,[role=alert]{color:var(--danger-text)}
+.danger{background:var(--danger)}
+.danger:hover{background:var(--danger-hover)}
+.badge{white-space:nowrap;border-radius:16px;background:var(--accent-soft);color:var(--accent-soft-text);padding:5px 10px;font-size:14px}
+.score{white-space:nowrap;color:var(--star)}
+[role=status],[role=alert]{padding:12px 16px;border-radius:8px}
+[role=status]{background:var(--success-soft);color:var(--success-text);border:1px solid var(--success-border)}
+[role=alert]{background:var(--danger-soft);border:1px solid var(--danger-border)}
 label{display:block;margin-top:18px;font-weight:600}
-input,select,textarea{display:block;margin-top:6px;border:1px solid #b8c8d6;border-radius:6px;background:white;color:inherit;padding:10px 12px;font:inherit;font-weight:400;width:100%}
+input,select,textarea{display:block;margin-top:6px;border:1px solid var(--border-input);border-radius:6px;background:var(--surface);color:var(--text);padding:10px 12px;font:inherit;font-weight:400;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent-checked-border);box-shadow:0 0 0 3px var(--focus-ring)}
 textarea{resize:vertical}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-footer{margin-top:24px;border-top:1px solid #dee6ef;padding-top:18px;justify-content:flex-end;gap:25px}
+footer{margin-top:24px;border-top:1px solid var(--border);padding-top:18px;justify-content:flex-end;gap:25px}
 @media(max-width:640px){main{margin:18px auto}section{padding:16px}nav,nav strong{font-size:15px}h1{font-size:20px}.btn{padding:8px;font-size:14px}.pair{grid-template-columns:1fr;gap:0}header{flex-wrap:wrap}}
 
 /* 只影響影集列表上的搜尋區。 */
-.filters{margin-top:20px;padding:18px 20px;background:#f5f8fb;border:1px solid #dee6ef;border-radius:9px;font-size:15px}
+.filters{margin-top:20px;padding:18px 20px;background:var(--surface-filter);border:1px solid var(--border);border-radius:9px;font-size:15px}
 .filters label{margin:0;min-width:0}
 .filters input,.filters select{margin-top:4px;padding:9px 11px;height:43px}
 .filters .searchrow{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:14px;margin-bottom:18px}
 .filters .pick{display:grid;grid-template-columns:104px 1fr;align-items:baseline;margin:10px 0}
 .filters .pick small{font-size:13px}
 .filters .chips,.filters .apply{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.filters .chips label{display:flex;align-items:center;gap:7px;line-height:1.4;border-radius:6px;background:white;padding:6px 12px;border:1px solid #cedbe5;font-weight:400;cursor:pointer}
-.filters .chips input{padding:0;margin:0;width:16px;height:16px;accent-color:#0075a6;flex-shrink:0;cursor:pointer}
-.filters .chips label:hover,.filters .chips label:has(:checked){background:#e1f2fa;border-color:#1587b5;color:#005581}
-.filters .apply{border-top:1px solid #dee6ef;padding-top:14px;margin-top:16px;gap:18px;justify-content:flex-end}
+.filters .chips label{display:flex;align-items:center;gap:7px;line-height:1.4;border-radius:6px;background:var(--surface);padding:6px 12px;border:1px solid var(--border-chip);font-weight:400;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.filters .chips input{padding:0;margin:0;width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.filters .chips label:hover,.filters .chips label:has(:checked){background:var(--accent-soft);border-color:var(--accent-checked-border);color:var(--accent-checked-text)}
+.filters .apply{border-top:1px solid var(--border);padding-top:14px;margin-top:16px;gap:18px;justify-content:flex-end}
 .filters .apply small{margin-right:auto}
 .filters button{padding:8px 28px}
 @media(max-width:760px){

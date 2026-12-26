@@ -75,30 +75,9 @@ function renderTable($dataList) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $mode === 'edit' ? '編輯類型與風格' : 'manage' ?></title>
-    <link rel="stylesheet" type="text/css" href="style.css">
+    <script src="theme.js?v=<?=filemtime(__DIR__.'/theme.js')?>"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
-    <style>
-        .danger-btn {
-            background-color: var(--pico-del-color);
-            border-color: var(--pico-del-color);
-        }
-        .danger-btn:hover {
-            opacity: 0.9;
-        }
-        .warning-text {
-            color: var(--pico-del-color);
-            font-size: 0.9rem;
-            margin-bottom: 0.75rem;
-        }
-        .status-success {
-            color: var(--pico-ins-color);
-            font-weight: bold;
-        }
-        .status-error {
-            color: var(--pico-del-color);
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" type="text/css" href="style.css?v=<?=filemtime(__DIR__.'/style.css')?>">
 </head>
 <body>
     <main class="container">
@@ -114,6 +93,7 @@ function renderTable($dataList) {
                     <li><a href="main.php" class="secondary">← 返回主頁</a></li>
                     <li><a href="manage.php?mode=edit&tab=add" role="button">編輯類型與風格</a></li>
                 <?php endif; ?>
+                <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="切換深色模式"></button></li>
             </ul>
         </nav>
 

@@ -1,10 +1,436 @@
+/* manage.php 專用樣式（載入於 Pico CSS v2 之後） */
+:root {
+    color-scheme: light;
+    --pico-font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    --pico-font-size: 16px;
+    --pico-line-height: 1.6;
+    --pico-spacing: 0.9rem;
+    --pico-typography-spacing-vertical: 0.85rem;
+    --pico-block-spacing-vertical: 1.25rem;
+    --pico-block-spacing-horizontal: 1.35rem;
+    --pico-form-element-spacing-vertical: 0.55rem;
+    --pico-form-element-spacing-horizontal: 0.75rem;
+    --pico-border-radius: 7px;
+    --pico-background-color: #f4f6f9;
+    --pico-color: #1e3247;
+    --pico-muted-color: #5b7086;
+    --pico-muted-border-color: #dce5ef;
+    --pico-card-background-color: #ffffff;
+    --pico-card-sectioning-background-color: #f2f6fa;
+    --pico-card-border-color: #dce5ef;
+    --pico-table-border-color: #e3ebf3;
+    --pico-table-row-stripped-background-color: #f7fafd;
+    --pico-form-element-background-color: #ffffff;
+    --pico-form-element-border-color: #b8c8d8;
+    --pico-form-element-color: #1e3247;
+    --pico-form-element-active-border-color: #0075a6;
+    --pico-form-element-focus-color: rgba(0, 117, 166, 0.22);
+    --pico-primary: #0075a6;
+    --pico-primary-background: #0075a6;
+    --pico-primary-border: #0075a6;
+    --pico-primary-hover: #005f88;
+    --pico-primary-hover-background: #005f88;
+    --pico-primary-hover-border: #005f88;
+    --pico-primary-inverse: #ffffff;
+    --pico-secondary: #4a6278;
+    --pico-secondary-background: #4a6278;
+    --pico-secondary-border: #4a6278;
+    --pico-secondary-hover: #384d60;
+    --pico-secondary-hover-background: #384d60;
+    --pico-secondary-hover-border: #384d60;
+    --pico-secondary-inverse: #ffffff;
+    --pico-contrast: #16304b;
+    --pico-contrast-background: #16304b;
+    --pico-contrast-border: #16304b;
+    --pico-contrast-hover: #0f2338;
+    --pico-contrast-hover-background: #0f2338;
+    --pico-contrast-hover-border: #0f2338;
+    --pico-contrast-inverse: #ffffff;
+    --pico-ins-color: #146844;
+    --pico-del-color: #ac2b37;
+
+    --manage-card-shadow: 0 6px 22px rgba(24, 51, 76, 0.06);
+    --manage-danger-bg: #c02d3b;
+    --manage-danger-hover: #a3222f;
+    --manage-danger-text: #ffffff;
+    --manage-warning-text: #a62532;
+    --manage-warning-bg: #fff1f2;
+    --manage-warning-border: #f7c7cd;
+    --manage-success-bg: #e1f6ec;
+    --manage-success-border: #a7e3c7;
+    --manage-error-bg: #ffefef;
+    --manage-error-border: #f5c2c7;
+    --toggle-bg: #ffffff;
+    --toggle-border: #cad7e4;
+    --toggle-text: #23364b;
+    --toggle-hover-bg: #eaf3fb;
+    --toggle-hover-border: #0075a6;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --pico-background-color: #0b1220;
+    --pico-color: #e6edf7;
+    --pico-muted-color: #94a8c2;
+    --pico-muted-border-color: #253652;
+    --pico-card-background-color: #131d2f;
+    --pico-card-sectioning-background-color: #19273f;
+    --pico-card-border-color: #253652;
+    --pico-table-border-color: #23344f;
+    --pico-table-row-stripped-background-color: #172338;
+    --pico-form-element-background-color: #0f1726;
+    --pico-form-element-border-color: #2d4263;
+    --pico-form-element-color: #e6edf7;
+    --pico-form-element-placeholder-color: #7c92ae;
+    --pico-form-element-active-background-color: #131e31;
+    --pico-form-element-active-border-color: #38bdf8;
+    --pico-form-element-focus-color: rgba(56, 189, 248, 0.24);
+    --pico-primary: #38bdf8;
+    --pico-primary-background: #0284c7;
+    --pico-primary-border: #0284c7;
+    --pico-primary-hover: #7dd3fc;
+    --pico-primary-hover-background: #0ea5e9;
+    --pico-primary-hover-border: #0ea5e9;
+    --pico-primary-inverse: #ffffff;
+    --pico-secondary: #94a8c2;
+    --pico-secondary-background: #24344d;
+    --pico-secondary-border: #334868;
+    --pico-secondary-hover: #c5d4e6;
+    --pico-secondary-hover-background: #2e4261;
+    --pico-secondary-hover-border: #47628a;
+    --pico-secondary-inverse: #e6edf7;
+    --pico-contrast: #e6edf7;
+    --pico-contrast-background: #1f3350;
+    --pico-contrast-border: #34527d;
+    --pico-contrast-hover: #ffffff;
+    --pico-contrast-hover-background: #284266;
+    --pico-contrast-hover-border: #476d9e;
+    --pico-contrast-inverse: #e6edf7;
+    --pico-ins-color: #34d399;
+    --pico-del-color: #f87171;
+
+    --manage-card-shadow: 0 10px 28px rgba(2, 8, 20, 0.45);
+    --manage-danger-bg: #dc2626;
+    --manage-danger-hover: #ef4444;
+    --manage-danger-text: #ffffff;
+    --manage-warning-text: #fca5a5;
+    --manage-warning-bg: rgba(239, 68, 68, 0.14);
+    --manage-warning-border: rgba(248, 113, 113, 0.35);
+    --manage-success-bg: rgba(16, 185, 129, 0.14);
+    --manage-success-border: rgba(52, 211, 153, 0.35);
+    --manage-error-bg: rgba(239, 68, 68, 0.15);
+    --manage-error-border: rgba(248, 113, 113, 0.38);
+    --toggle-bg: #162236;
+    --toggle-border: #2c4162;
+    --toggle-text: #dce8f7;
+    --toggle-hover-bg: #1d2e49;
+    --toggle-hover-border: #38bdf8;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --pico-background-color: #0b1220;
+        --pico-color: #e6edf7;
+        --pico-muted-color: #94a8c2;
+        --pico-muted-border-color: #253652;
+        --pico-card-background-color: #131d2f;
+        --pico-card-sectioning-background-color: #19273f;
+        --pico-card-border-color: #253652;
+        --pico-table-border-color: #23344f;
+        --pico-table-row-stripped-background-color: #172338;
+        --pico-form-element-background-color: #0f1726;
+        --pico-form-element-border-color: #2d4263;
+        --pico-form-element-color: #e6edf7;
+        --pico-form-element-placeholder-color: #7c92ae;
+        --pico-form-element-active-background-color: #131e31;
+        --pico-form-element-active-border-color: #38bdf8;
+        --pico-form-element-focus-color: rgba(56, 189, 248, 0.24);
+        --pico-primary: #38bdf8;
+        --pico-primary-background: #0284c7;
+        --pico-primary-border: #0284c7;
+        --pico-primary-hover: #7dd3fc;
+        --pico-primary-hover-background: #0ea5e9;
+        --pico-primary-hover-border: #0ea5e9;
+        --pico-primary-inverse: #ffffff;
+        --pico-secondary: #94a8c2;
+        --pico-secondary-background: #24344d;
+        --pico-secondary-border: #334868;
+        --pico-secondary-hover: #c5d4e6;
+        --pico-secondary-hover-background: #2e4261;
+        --pico-secondary-hover-border: #47628a;
+        --pico-secondary-inverse: #e6edf7;
+        --pico-contrast: #e6edf7;
+        --pico-contrast-background: #1f3350;
+        --pico-contrast-border: #34527d;
+        --pico-contrast-hover: #ffffff;
+        --pico-contrast-hover-background: #284266;
+        --pico-contrast-hover-border: #476d9e;
+        --pico-contrast-inverse: #e6edf7;
+        --pico-ins-color: #34d399;
+        --pico-del-color: #f87171;
+
+        --manage-card-shadow: 0 10px 28px rgba(2, 8, 20, 0.45);
+        --manage-danger-bg: #dc2626;
+        --manage-danger-hover: #ef4444;
+        --manage-danger-text: #ffffff;
+        --manage-warning-text: #fca5a5;
+        --manage-warning-bg: rgba(239, 68, 68, 0.14);
+        --manage-warning-border: rgba(248, 113, 113, 0.35);
+        --manage-success-bg: rgba(16, 185, 129, 0.14);
+        --manage-success-border: rgba(52, 211, 153, 0.35);
+        --manage-error-bg: rgba(239, 68, 68, 0.15);
+        --manage-error-border: rgba(248, 113, 113, 0.38);
+        --toggle-bg: #162236;
+        --toggle-border: #2c4162;
+        --toggle-text: #dce8f7;
+        --toggle-hover-bg: #1d2e49;
+        --toggle-hover-border: #38bdf8;
+    }
+}
+
+@media (min-width: 576px) {
+    :root {
+        --pico-font-size: 16px;
+    }
+}
+
+html {
+    font-size: 16px;
+}
+
+html,
 body {
-    background-color: #f4f6f9;
+    background-color: var(--pico-background-color);
+    color: var(--pico-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body {
+    margin: 0;
     min-height: 100vh;
-    display: flex;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+main.container {
+    width: min(1180px, 94%);
+    max-width: 1180px;
+    margin: 32px auto;
+    padding: 0;
+}
+
+main.container > nav {
+    margin-bottom: 22px;
+    padding: 0;
+    font-size: 17px;
+    flex-wrap: wrap;
+    gap: 12px 16px;
     align-items: center;
 }
-main {
-    width: 100%;
-    margin: 0 auto;
+
+main.container > nav ul {
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+main.container > nav li {
+    padding: 0;
+}
+
+main.container > nav strong {
+    display: inline-block;
+    border-left: 5px solid var(--pico-primary);
+    padding-left: 12px;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+main.container > nav a {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+}
+
+main.container > nav a[role="button"] {
+    padding: 8px 16px;
+    font-size: 15px;
+    line-height: 1.4;
+    border-radius: 7px;
+}
+
+.grid {
+    gap: 20px;
+    align-items: start;
+}
+
+article {
+    margin-bottom: 0;
+    padding: 22px;
+    border: 1px solid var(--pico-card-border-color);
+    box-shadow: var(--manage-card-shadow);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+article > header {
+    margin: -22px -22px 18px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--pico-card-border-color);
+}
+
+article > header h3 {
+    font-size: 20px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+table {
+    font-size: 15px;
+    margin-bottom: 0;
+}
+
+th,
+td {
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+thead th {
+    background-color: var(--pico-card-sectioning-background-color);
+    font-weight: 600;
+}
+
+form label {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+form input,
+form select {
+    font-size: 15px;
+    padding: 9px 12px;
+    margin-bottom: 16px;
+    height: auto;
+}
+
+form button[type="submit"],
+[role="group"] [role="button"] {
+    font-size: 15px;
+    padding: 9px 18px;
+    line-height: 1.4;
+}
+
+[role="group"] {
+    margin-bottom: 20px;
+}
+
+.danger-btn {
+    background-color: var(--manage-danger-bg);
+    border-color: var(--manage-danger-bg);
+    color: var(--manage-danger-text);
+}
+
+.danger-btn:hover,
+.danger-btn:focus-visible {
+    background-color: var(--manage-danger-hover);
+    border-color: var(--manage-danger-hover);
+    color: var(--manage-danger-text);
+}
+
+.warning-text {
+    color: var(--manage-warning-text);
+    background-color: var(--manage-warning-bg);
+    border: 1px solid var(--manage-warning-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    font-size: 14px;
+    margin-bottom: 1rem;
+}
+
+.status-success,
+.status-error {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.status-success {
+    color: var(--pico-ins-color);
+    background-color: var(--manage-success-bg);
+    border: 1px solid var(--manage-success-border);
+}
+
+.status-error {
+    color: var(--pico-del-color);
+    background-color: var(--manage-error-bg);
+    border: 1px solid var(--manage-error-border);
+}
+
+nav button.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: var(--toggle-bg);
+    border: 1px solid var(--toggle-border);
+    color: var(--toggle-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+nav button.theme-toggle:hover,
+nav button.theme-toggle:focus-visible {
+    background-color: var(--toggle-hover-bg);
+    border-color: var(--toggle-hover-border);
+    color: var(--toggle-text);
+}
+
+nav button.theme-toggle svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    main.container {
+        margin: 18px auto;
+    }
+
+    main.container > nav,
+    main.container > nav strong {
+        font-size: 15px;
+    }
+
+    article {
+        padding: 16px;
+    }
+
+    article > header {
+        margin: -16px -16px 14px;
+        padding: 12px 16px;
+    }
+
+    article > header h3 {
+        font-size: 18px;
+    }
+
+    th,
+    td {
+        padding: 10px 8px;
+        font-size: 14px;
+    }
 }

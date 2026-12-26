@@ -33,9 +33,9 @@ if (isset($token, $_SESSION['series_retry'][$token])) {
 <!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= $heading ?></title><link rel="stylesheet" href="series.css?v=1">
+<title><?= $heading ?></title><script src="theme.js?v=<?=filemtime(__DIR__.'/theme.js')?>"></script><link rel="stylesheet" href="series.css?v=<?=filemtime(__DIR__.'/series.css')?>">
 </head><body><main class="editor">
-<nav><strong>影集管理系統</strong><a href="series_edit.php">← 返回管理影集</a></nav>
+<nav><strong>影集管理系統</strong><div class="nav-actions"><a href="series_edit.php">← 返回管理影集</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="切換深色模式"></button></div></nav>
 <section><h1>新增影集</h1>
 <?php if ($error): ?><p role="alert"><?=h($error)?></p><?php endif; ?>
 <?php if (!$blocked && (!$categories || !$genres)): ?>

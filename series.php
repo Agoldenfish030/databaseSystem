@@ -76,9 +76,9 @@ if (!$live): ?>
 <!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>影集管理系統</title><link rel="stylesheet" href="series.css?v=<?=filemtime(__DIR__.'/series.css')?>">
+<title>影集管理系統</title><script src="theme.js?v=<?=filemtime(__DIR__.'/theme.js')?>"></script><link rel="stylesheet" href="series.css?v=<?=filemtime(__DIR__.'/series.css')?>">
 </head><body><main>
-<nav><strong>影集管理系統</strong><a href="main.php">← 返回主頁</a></nav>
+<nav><strong>影集管理系統</strong><div class="nav-actions"><a href="main.php">← 返回主頁</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="切換深色模式"></button></div></nav>
 <section>
 <header><h1>影集一覽 <small id="count" aria-live="polite"><?= count($rows) ?> 部</small></h1>
 <a class="btn" href="series_edit.php">管理影集</a></header>
