@@ -19,8 +19,8 @@
 
             <!-- class="grid" 會自動把裡面的元素平均並排 -->
             <div class="grid" style="margin-top: 2rem;">
-                <a href="series.php" role="button">Series 系列</a>
-                <a href="manage.php" role="button" class="contrast">Manage 管理</a>
+                <a href="series.php" role="button">影集</a>
+                <a href="manage.php" role="button" class="contrast">風格、類型管理</a>
             </div>
         </article>
     </div>
