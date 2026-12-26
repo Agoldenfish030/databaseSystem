@@ -11,10 +11,10 @@ $counts = ['尚未觀看'=>0, '觀看中'=>0, '已觀看'=>0];
 $ready = true;
 try {
     $result = $conn->query('SELECT Status, COUNT(*) AS total FROM series GROUP BY Status');
-    while ($row = $result->fetch_assoc()) {
+    while ($row = $result->fetch()) {
         if (isset($counts[$row['Status']])) $counts[$row['Status']] = (int)$row['total'];
     }
-} catch (mysqli_sql_exception $e) {
+} catch (PDOException $e) {
     $ready = false;
 }
 ?>
