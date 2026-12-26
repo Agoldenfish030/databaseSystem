@@ -39,7 +39,7 @@ try {
         }
     }
 } catch (PDOException $e) {
-    $error = '讀取資料失敗，請確認資料表及權限。MariaDB '.($e->errorInfo[1] ?? $e->getCode());
+    $error = formatDbError($e, '讀取資料失敗');
     $blocked = true;
 } catch (RuntimeException $e) {
     $error = $e->getMessage();

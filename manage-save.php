@@ -94,5 +94,5 @@ try {
             redirectWithFlash('add', 'error', '不支援的操作類型。');
     }
 } catch (PDOException $e) {
-    redirectWithFlash($redirectTab, 'error', '資料庫操作失敗：' . $e->getMessage());
+    redirectWithFlash($redirectTab, 'error', formatDbError($e, '資料庫操作失敗'));
 }

@@ -83,7 +83,7 @@ try {
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
 } catch (PDOException $e) {
-    $error = '無法讀取影集，請確認三張表的欄位及查詢權限。MariaDB ' . ($e->errorInfo[1] ?? $e->getCode());
+    $error = formatDbError($e, '無法讀取影集');
 }
 ?>
 <!doctype html>

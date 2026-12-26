@@ -38,7 +38,7 @@ try {
     $_SESSION['series_message'] = $message;
 } catch (PDOException $e) {
     if ($conn->inTransaction()) $conn->rollBack();
-    $_SESSION['series_error'] = ($e->errorInfo[1] ?? null) === 1452 ? '類型或風格已刪除，請重新選擇。' : '資料庫操作失敗，請確認資料及權限。MariaDB '.($e->errorInfo[1] ?? $e->getCode());
+    $_SESSION['series_error'] = formatDbError($e, '資料庫操作失敗');
 } catch (RuntimeException $e) {
     if ($conn->inTransaction()) $conn->rollBack();
     $_SESSION['series_error'] = $e->getMessage();

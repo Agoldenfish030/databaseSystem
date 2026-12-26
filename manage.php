@@ -37,7 +37,7 @@ try {
         $genreList = $resGen->fetchAll();
     }
 } catch (PDOException $e) {
-    $errorMsg = '資料庫查詢失敗：' . $e->getMessage();
+    $errorMsg = formatDbError($e, '資料庫查詢失敗');
 }
 
 $hasCategory = count($categoryList) > 0;
