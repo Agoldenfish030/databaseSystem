@@ -17,15 +17,14 @@ function validId($value) {
 
 try {
     if (!isset($_SESSION['series_key'])) throw new RuntimeException('表單已過期，請重新操作。');
-    $conn->begin_transaction();
+    $conn->beginTransaction();
     // 在交易中鎖住該筆，比對原始表單，避免覆蓋組員的變更。
     $id = validId(field('id'));
     if (!$id) throw new RuntimeException('影集編號無效。');
     $sql = 'SELECT * FROM series WHERE SeriesID = ? FOR UPDATE';
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param('i', $id);
-    $stmt->execute();
-    $record = $stmt->get_result()->fetch_assoc();
+    $stmt->execute([$id]);
+    $record = $stmt->fetch();
     if (!$record) throw new RuntimeException('找不到影集，可能已被刪除。');
     $heading = '刪除影集';
     $token = hash_hmac('sha256', serialize([$heading, $id, $record]), $_SESSION['series_key']);
@@ -33,16 +32,15 @@ try {
         throw new RuntimeException('資料已變更或表單已過期，請回列表重新操作。');
     }
     $stmt = $conn->prepare('DELETE FROM series WHERE SeriesID = ?');
-    $stmt->bind_param('i', $id);
     $message = '已刪除「'.$record['Title'].'」。';
-    $stmt->execute();
+    $stmt->execute([$id]);
     $conn->commit();
     $_SESSION['series_message'] = $message;
-} catch (mysqli_sql_exception $e) {
-    $conn->rollback();
-    $_SESSION['series_error'] = $e->getCode() === 1452 ? '類型或風格已刪除，請重新選擇。' : '資料庫操作失敗，請確認資料及權限。MariaDB '.$e->getCode();
+} catch (PDOException $e) {
+    if ($conn->inTransaction()) $conn->rollBack();
+    $_SESSION['series_error'] = ($e->errorInfo[1] ?? null) === 1452 ? '類型或風格已刪除，請重新選擇。' : '資料庫操作失敗，請確認資料及權限。MariaDB '.($e->errorInfo[1] ?? $e->getCode());
 } catch (RuntimeException $e) {
-    $conn->rollback();
+    if ($conn->inTransaction()) $conn->rollBack();
     $_SESSION['series_error'] = $e->getMessage();
 }
 header('Location: series.php', true, 303);

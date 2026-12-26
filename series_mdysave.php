@@ -17,15 +17,14 @@ function validId($value) {
 
 try {
     if (!isset($_SESSION['series_key'])) throw new RuntimeException('表單已過期，請重新操作。');
-    $conn->begin_transaction();
+    $conn->beginTransaction();
     // 在交易中鎖住該筆，比對原始表單，避免覆蓋組員的變更。
     $id = validId(field('id'));
     if (!$id) throw new RuntimeException('影集編號無效。');
     $sql = 'SELECT * FROM series WHERE SeriesID = ? FOR UPDATE';
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param('i', $id);
-    $stmt->execute();
-    $record = $stmt->get_result()->fetch_assoc();
+    $stmt->execute([$id]);
+    $record = $stmt->fetch();
     if (!$record) throw new RuntimeException('找不到影集，可能已被刪除。');
     $heading = '修改影集';
     $token = hash_hmac('sha256', serialize([$heading, $id, $record]), $_SESSION['series_key']);
@@ -48,13 +47,12 @@ try {
     if (mb_strlen($comment ?? '', 'UTF-8') > 511) throw new InvalidArgumentException('評語最多 511 字。');
 
     $stmt = $conn->prepare('UPDATE series SET Title=?, CategoryID=?, GenreID=?, Status=?, Rating=?, Comment=? WHERE SeriesID=?');
-    $stmt->bind_param('siisisi', $title, $cat, $genre, $status, $rating, $comment, $id);
     $message = '已更新「'.$title.'」。';
-    $stmt->execute();
+    $stmt->execute([$title, $cat, $genre, $status, $rating, $comment, $id]);
     $conn->commit();
     $_SESSION['series_message'] = $message;
 } catch (InvalidArgumentException $e) {
-    $conn->rollback();
+    if ($conn->inTransaction()) $conn->rollBack();
     $input = [];
     foreach (['Title','CategoryID','GenreID','Status','Rating','Comment'] as $key) {
         $input[$key] = field($key);
@@ -62,11 +60,11 @@ try {
     $_SESSION['series_retry'] = [$token => [$e->getMessage(), $input]];
     header('Location: series_edit.php?id='.$id, true, 303);
     exit;
-} catch (mysqli_sql_exception $e) {
-    $conn->rollback();
-    $_SESSION['series_error'] = $e->getCode() === 1452 ? '類型或風格已刪除，請重新選擇。' : '資料庫操作失敗，請確認資料及權限。MariaDB '.$e->getCode();
+} catch (PDOException $e) {
+    if ($conn->inTransaction()) $conn->rollBack();
+    $_SESSION['series_error'] = ($e->errorInfo[1] ?? null) === 1452 ? '類型或風格已刪除，請重新選擇。' : '資料庫操作失敗，請確認資料及權限。MariaDB '.($e->errorInfo[1] ?? $e->getCode());
 } catch (RuntimeException $e) {
-    $conn->rollback();
+    if ($conn->inTransaction()) $conn->rollBack();
     $_SESSION['series_error'] = $e->getMessage();
 }
 header('Location: series.php', true, 303);

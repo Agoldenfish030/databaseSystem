@@ -14,10 +14,10 @@ $heading = '新增影集';
 $record = ['Title'=>'', 'CategoryID'=>'', 'GenreID'=>'', 'Status'=>$states[0], 'Rating'=>null, 'Comment'=>''];
 $token = hash_hmac('sha256', 'add', $_SESSION['series_key']);
 try {
-    $categories = $conn->query('SELECT CategoryID, Name FROM category ORDER BY Name')->fetch_all(MYSQLI_ASSOC);
-    $genres = $conn->query('SELECT GenreID, Name FROM genre ORDER BY Name')->fetch_all(MYSQLI_ASSOC);
-} catch (mysqli_sql_exception $e) {
-    $error = '讀取資料失敗，請確認資料表及權限。MariaDB '.$e->getCode();
+    $categories = $conn->query('SELECT CategoryID, Name FROM category ORDER BY Name')->fetchAll();
+    $genres = $conn->query('SELECT GenreID, Name FROM genre ORDER BY Name')->fetchAll();
+} catch (PDOException $e) {
+    $error = '讀取資料失敗，請確認資料表及權限。MariaDB '.($e->errorInfo[1] ?? $e->getCode());
     $blocked = true;
 } catch (RuntimeException $e) {
     $error = $e->getMessage();

@@ -14,7 +14,7 @@ $saveError = $_SESSION['series_error'] ?? '';
 unset($_SESSION['series_error']);
 $error = '';
 $rows = [];
-// 從網址讀取條件。排序限定在固定清單，所有搜尋值透過 bind_param 傳入。
+// 從網址讀取條件。排序限定在固定清單，所有搜尋值透過 PDO 參數綁定傳入。
 function queryText($key) {
     return is_string($_GET[$key] ?? null) ? trim($_GET[$key]) : '';
 }
@@ -70,8 +70,8 @@ if ($rating === 'none') {
     $params[] = $rating;
 }
 try {
-    $choices['cat'] = ['類型', $cats, $conn->query('SELECT CategoryID AS id, Name FROM category ORDER BY CategoryID')->fetch_all(MYSQLI_ASSOC)];
-    $choices['genre'] = ['風格', $genres, $conn->query('SELECT GenreID AS id, Name FROM genre ORDER BY GenreID')->fetch_all(MYSQLI_ASSOC)];
+    $choices['cat'] = ['類型', $cats, $conn->query('SELECT CategoryID AS id, Name FROM category ORDER BY CategoryID')->fetchAll()];
+    $choices['genre'] = ['風格', $genres, $conn->query('SELECT GenreID AS id, Name FROM genre ORDER BY GenreID')->fetchAll()];
     $sql = 'SELECT s.SeriesID, s.Title, c.Name AS Category, g.Name AS Genre,
                    s.Status, s.Rating, s.Comment
             FROM series s
@@ -80,11 +80,10 @@ try {
     if ($where) $sql .= ' WHERE '.implode(' AND ', $where);
     $sql .= ' ORDER BY '.$sorts[$sort][1];
     $stmt = $conn->prepare($sql);
-    if ($params) $stmt->bind_param(str_repeat('s', count($params)), ...$params);
-    $stmt->execute();
-    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-} catch (mysqli_sql_exception $e) {
-    $error = '無法讀取影集，請確認三張表的欄位及查詢權限。MariaDB ' . $e->getCode();
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll();
+} catch (PDOException $e) {
+    $error = '無法讀取影集，請確認三張表的欄位及查詢權限。MariaDB ' . ($e->errorInfo[1] ?? $e->getCode());
 }
 ?>
 <!doctype html>
