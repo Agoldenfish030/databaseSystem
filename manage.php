@@ -7,21 +7,15 @@
     $genreList = [];
 
     try {
-        $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
-        $pdo = new PDO($dsn, $username, $password, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-
         // 2. 分別查詢 category 與 genre 兩張資料表
-        $stmtCat = $pdo->query("SELECT * FROM category");
-        $categoryList = $stmtCat->fetchAll();
+        $resCat = $conn->query("SELECT * FROM category");
+        $categoryList = $resCat->fetch_all(MYSQLI_ASSOC);
 
-        $stmtGen = $pdo->query("SELECT * FROM genre");
-        $genreList = $stmtGen->fetchAll();
+        $resGen = $conn->query("SELECT * FROM genre");
+        $genreList = $resGen->fetch_all(MYSQLI_ASSOC);
 
-    } catch (PDOException $e) {
-        $errorMsg = "資料庫連線或查詢失敗：" . $e->getMessage();
+    } catch (mysqli_sql_exception $e) {
+        $errorMsg = "資料庫查詢失敗：" . $e->getMessage();
     }
 
     // 3. 用來畫表格的共用函式（自動抓取那 2 個 attribute 欄位）
