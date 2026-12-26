@@ -25,19 +25,19 @@ $genreList = [];
 try {
     if ($mode === 'view') {
         $resCat = $conn->query('SELECT * FROM category ORDER BY CategoryID ASC');
-        $categoryList = $resCat->fetch_all(MYSQLI_ASSOC);
+        $categoryList = $resCat->fetchAll();
 
         $resGen = $conn->query('SELECT * FROM genre ORDER BY GenreID ASC');
-        $genreList = $resGen->fetch_all(MYSQLI_ASSOC);
+        $genreList = $resGen->fetchAll();
     } elseif (in_array($activeTab, ['edit', 'delete'], true)) {
         $resCat = $conn->query('SELECT CategoryID, Name FROM category ORDER BY CategoryID ASC');
-        $categoryList = $resCat->fetch_all(MYSQLI_ASSOC);
+        $categoryList = $resCat->fetchAll();
 
         $resGen = $conn->query('SELECT GenreID, Name FROM genre ORDER BY GenreID ASC');
-        $genreList = $resGen->fetch_all(MYSQLI_ASSOC);
+        $genreList = $resGen->fetchAll();
     }
-} catch (mysqli_sql_exception $e) {
-    $errorMsg = '資料庫查詢失敗：' . $e->getMessage();
+} catch (PDOException $e) {
+    $errorMsg = formatDbError($e, '資料庫查詢失敗');
 }
 
 $hasCategory = count($categoryList) > 0;

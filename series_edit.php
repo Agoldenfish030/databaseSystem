@@ -25,22 +25,21 @@ try {
                 FROM series s
                 JOIN category c ON s.CategoryID = c.CategoryID
                 JOIN genre g ON s.GenreID = g.GenreID ORDER BY s.SeriesID DESC';
-        $rows = $conn->query($sql)->fetch_all(MYSQLI_ASSOC);
+        $rows = $conn->query($sql)->fetchAll();
     } else {
         $sql = 'SELECT * FROM series WHERE SeriesID = ?';
         $stmt = $conn->prepare($sql);
-        $stmt->bind_param('i', $id);
-        $stmt->execute();
-        $record = $stmt->get_result()->fetch_assoc();
+        $stmt->execute([$id]);
+        $record = $stmt->fetch();
         if (!$record) throw new RuntimeException('找不到影集，可能已被刪除。');
         $token = hash_hmac('sha256', serialize([$heading, $id, $record]), $_SESSION['series_key']);
         if (!$delete) {
-            $categories = $conn->query('SELECT CategoryID, Name FROM category ORDER BY Name')->fetch_all(MYSQLI_ASSOC);
-            $genres = $conn->query('SELECT GenreID, Name FROM genre ORDER BY Name')->fetch_all(MYSQLI_ASSOC);
+            $categories = $conn->query('SELECT CategoryID, Name FROM category ORDER BY Name')->fetchAll();
+            $genres = $conn->query('SELECT GenreID, Name FROM genre ORDER BY Name')->fetchAll();
         }
     }
-} catch (mysqli_sql_exception $e) {
-    $error = '讀取資料失敗，請確認資料表及權限。MariaDB '.$e->getCode();
+} catch (PDOException $e) {
+    $error = formatDbError($e, '讀取資料失敗');
     $blocked = true;
 } catch (RuntimeException $e) {
     $error = $e->getMessage();

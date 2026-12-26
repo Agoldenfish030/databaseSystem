@@ -17,7 +17,7 @@ function validId($value) {
 
 try {
     if (!isset($_SESSION['series_key'])) throw new RuntimeException('表單已過期，請重新操作。');
-    $conn->begin_transaction();
+    $conn->beginTransaction();
     $token = hash_hmac('sha256', 'add', $_SESSION['series_key']);
     if (!hash_equals($token, field('token'))) {
         throw new RuntimeException('資料已變更或表單已過期，請回列表重新操作。');
@@ -38,13 +38,12 @@ try {
     if (mb_strlen($comment ?? '', 'UTF-8') > 511) throw new InvalidArgumentException('評語最多 511 字。');
 
     $stmt = $conn->prepare('INSERT INTO series (Title, CategoryID, GenreID, Status, Rating, Comment) VALUES (?, ?, ?, ?, ?, ?)');
-    $stmt->bind_param('siisis', $title, $cat, $genre, $status, $rating, $comment);
     $message = '已新增「'.$title.'」。';
-    $stmt->execute();
+    $stmt->execute([$title, $cat, $genre, $status, $rating, $comment]);
     $conn->commit();
     $_SESSION['series_message'] = $message;
 } catch (InvalidArgumentException $e) {
-    $conn->rollback();
+    if ($conn->inTransaction()) $conn->rollBack();
     $input = [];
     foreach (['Title','CategoryID','GenreID','Status','Rating','Comment'] as $key) {
         $input[$key] = field($key);
@@ -52,11 +51,11 @@ try {
     $_SESSION['series_retry'] = [$token => [$e->getMessage(), $input]];
     header('Location: series_add.php', true, 303);
     exit;
-} catch (mysqli_sql_exception $e) {
-    $conn->rollback();
-    $_SESSION['series_error'] = $e->getCode() === 1452 ? '類型或風格已刪除，請重新選擇。' : '資料庫操作失敗，請確認資料及權限。MariaDB '.$e->getCode();
+} catch (PDOException $e) {
+    if ($conn->inTransaction()) $conn->rollBack();
+    $_SESSION['series_error'] = formatDbError($e, '資料庫操作失敗');
 } catch (RuntimeException $e) {
-    $conn->rollback();
+    if ($conn->inTransaction()) $conn->rollBack();
     $_SESSION['series_error'] = $e->getMessage();
 }
 header('Location: series.php', true, 303);
