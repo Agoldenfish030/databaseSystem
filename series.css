@@ -35,3 +35,25 @@ textarea{resize:vertical}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 footer{margin-top:24px;border-top:1px solid #dee6ef;padding-top:18px;justify-content:flex-end;gap:25px}
 @media(max-width:640px){main{margin:18px auto}section{padding:16px}nav,nav strong{font-size:15px}h1{font-size:20px}.btn{padding:8px;font-size:14px}.pair{grid-template-columns:1fr;gap:0}header{flex-wrap:wrap}}
+
+/* 只影響影集列表上的搜尋區。 */
+.filters{margin-top:20px;padding:18px 20px;background:#f5f8fb;border:1px solid #dee6ef;border-radius:9px;font-size:15px}
+.filters label{margin:0;min-width:0}
+.filters input,.filters select{margin-top:4px;padding:9px 11px;height:43px}
+.filters .searchrow{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:14px;margin-bottom:18px}
+.filters .pick{display:grid;grid-template-columns:104px 1fr;align-items:baseline;margin:10px 0}
+.filters .pick small{font-size:13px}
+.filters .chips,.filters .apply{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.filters .chips label{display:flex;align-items:center;gap:7px;line-height:1.4;border-radius:6px;background:white;padding:6px 12px;border:1px solid #cedbe5;font-weight:400;cursor:pointer}
+.filters .chips input{padding:0;margin:0;width:16px;height:16px;accent-color:#0075a6;flex-shrink:0;cursor:pointer}
+.filters .chips label:hover,.filters .chips label:has(:checked){background:#e1f2fa;border-color:#1587b5;color:#005581}
+.filters .apply{border-top:1px solid #dee6ef;padding-top:14px;margin-top:16px;gap:18px;justify-content:flex-end}
+.filters .apply small{margin-right:auto}
+.filters button{padding:8px 28px}
+@media(max-width:760px){
+ .filters{padding:12px}
+ .filters .searchrow{grid-template-columns:1fr 1fr;gap:10px}
+ .filters .pick{grid-template-columns:1fr;gap:5px}
+ .filters .apply small{width:100%}
+ .filters .chips label{padding:6px 8px}
+}
