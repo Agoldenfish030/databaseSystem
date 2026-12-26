@@ -1,9 +1,6 @@
 <?php
-    // 1. 資料庫連線設定
-    $host = 'localhost';
-    $dbname = 'testDB'; // 👈 請換成您的資料庫名稱
-    $username = 'testUser';     // 👈 請換成您的帳號
-    $password = 'weHaveToTest';     // 👈 請換成您的密碼
+    // 1. 資料庫連線設定 (MariaDB)
+    require_once __DIR__ . '/load_db.php';
 
     $errorMsg = '';
     $categoryList = [];

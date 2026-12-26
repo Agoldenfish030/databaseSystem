@@ -1,9 +1,6 @@
 <?php
     // 1. 資料庫連線設定 (MariaDB)
-    $host = 'localhost';
-    $dbname = 'testDB'; // 請換成您剛創的資料庫名稱
-    $username = 'testUser';     // 請換成您的 MariaDB 帳號
-    $password = 'weHaveToTest';     // 請換成您的 MariaDB 密碼
+    require_once __DIR__ . '/load_db.php';
 
     try {
         $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
